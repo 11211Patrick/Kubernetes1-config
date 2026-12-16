@@ -1,0 +1,78 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todo-backup-cronjob
+  namespace: project
+spec:
+  schedule: "0 0 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          volumes:
+            - name: backup
+              emptyDir: {}
+            - name: storage-sa-key
+              secret:
+                secretName: storage-sa-key
+          initContainers:
+            - name: dump
+              image: postgres:16
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  pg_dump -f /backup/backup.sql
+                  echo "Dumped $(wc -c < /backup/backup.sql) bytes"
+              envFrom:
+                - configMapRef:
+                    name: todo-backend-config
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-secret
+                      key: POSTGRES_PASSWORD
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          containers:
+            - name: upload
+              image: google/cloud-sdk:slim
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  gcloud auth activate-service-account --key-file=/var/secrets/google/key.json
+                  OBJECT="gs://$BUCKET/backup-$(date +%Y-%m-%d-%H%M%S).sql"
+                  gcloud storage cp /backup/backup.sql "$OBJECT"
+                  echo "Uploaded $OBJECT"
+              env:
+                - name: BUCKET
+                  value: patrick11211-todo-backups
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+                  readOnly: true
+                - name: storage-sa-key
+                  mountPath: /var/secrets/google
+                  readOnly: true

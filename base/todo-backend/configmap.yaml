@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-backend-config
+  namespace: project
+data:
+  PORT: "3000"
+  TODO_MAX_LENGTH: "140"
+  REDIRECT_URL: /
+  PGHOST: postgres-svc
+  PGUSER: postgres
+  PGDATABASE: postgres
+  NATS_URL: nats://nats:4222
+  NATS_SUBJECT: todos

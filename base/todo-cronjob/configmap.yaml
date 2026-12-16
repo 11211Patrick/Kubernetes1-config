@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wiki-todo-config
+  namespace: project
+data:
+  WIKI_RANDOM_URL: https://en.wikipedia.org/wiki/Special:Random
+  TODO_BACKEND_URL: http://todo-backend-svc:2345/todos
+  USER_AGENT: "todo-cronjob/1.0 (DevOps with Kubernetes exercise)"

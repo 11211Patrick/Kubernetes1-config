@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: wiki-todo-cronjob
+  namespace: project
+spec:
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: wiki-todo
+              image: curlimages/curl:8.11.1
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
+              envFrom:
+                - configMapRef:
+                    name: wiki-todo-config
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+                  ARTICLE=$(curl -s -o /dev/null -w '%{redirect_url}' -A "$USER_AGENT" "$WIKI_RANDOM_URL")
+                  if [ -z "$ARTICLE" ]; then
+                    echo "Did not get a redirect from $WIKI_RANDOM_URL" >&2
+                    exit 1
+                  fi
+                  echo "Creating todo: Read $ARTICLE"
+                  curl -sf -o /dev/null -X POST --data-urlencode "todo=Read $ARTICLE" "$TODO_BACKEND_URL"
+                  echo "Done"

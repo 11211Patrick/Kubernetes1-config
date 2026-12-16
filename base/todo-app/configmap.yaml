@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-app-config
+  namespace: project
+data:
+  PORT: "8080"
+  TODO_BACKEND_URL: http://todo-backend-svc:2345/todos
+  TODO_POST_URL: /todos
+  TODO_MAX_LENGTH: "140"
+  IMAGE_DIR: /usr/src/app/files
+  IMAGE_URL: https://picsum.photos/1200
+  CACHE_SECONDS: "600"
+  TODO_BACKEND_READY_URL: http://todo-backend-svc:2345/ready

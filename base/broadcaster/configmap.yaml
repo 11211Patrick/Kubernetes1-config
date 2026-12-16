@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: broadcaster-config
+  namespace: project
+data:
+  NATS_URL: nats://nats:4222
+  NATS_SUBJECT: todos
+  NATS_QUEUE: broadcaster
+  BROADCASTER_MODE: log
