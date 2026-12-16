@@ -14,9 +14,6 @@ patches:
       - op: replace
         path: /spec/listeners/0/port
         value: 8000
-replicas:
-  - name: broadcaster-dep
-    count: 3
 images:
   - name: patrick11211/broadcaster
     newName: patrick11211/broadcaster
