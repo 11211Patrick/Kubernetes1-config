@@ -18,10 +18,10 @@ patches:
 images:
 - name: patrick11211/broadcaster
   newName: patrick11211/broadcaster
-  newTag: test-production-2
+  newTag: "4.10"
 - name: patrick11211/todo-app
   newName: patrick11211/todo-app
-  newTag: test-production-2
+  newTag: "4.10"
 - name: patrick11211/todo-backend
   newName: patrick11211/todo-backend
-  newTag: test-production-2
+  newTag: "4.10"
